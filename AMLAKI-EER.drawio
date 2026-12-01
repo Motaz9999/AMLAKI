@@ -1,6 +1,6 @@
-<mxfile host="app.diagrams.net">
+<mxfile>
   <diagram name="Page-1" id="Yz0fxdeoG0C7UJcE8WaY">
-    <mxGraphModel dx="3623" dy="2129" grid="1" gridSize="12" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1620" dy="848" grid="1" gridSize="12" guides="1" tooltips="0" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -176,7 +176,7 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="uV9T92eVtAhAff6hzGZS-120" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Has" vertex="1">
-          <mxGeometry height="60" width="72" x="228" y="828" as="geometry" />
+          <mxGeometry height="60" width="72" x="236" y="838" as="geometry" />
         </mxCell>
         <mxCell id="uV9T92eVtAhAff6hzGZS-126" edge="1" parent="1" source="uV9T92eVtAhAff6hzGZS-124" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;endArrow=none;endFill=0;" target="uV9T92eVtAhAff6hzGZS-54">
           <mxGeometry relative="1" as="geometry">
@@ -261,7 +261,7 @@
         <mxCell id="uV9T92eVtAhAff6hzGZS-155" edge="1" parent="1" source="uV9T92eVtAhAff6hzGZS-154" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;endArrow=none;endFill=0;" target="uV9T92eVtAhAff6hzGZS-145">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="uV9T92eVtAhAff6hzGZS-154" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;" value="amount_date" vertex="1">
+        <mxCell id="uV9T92eVtAhAff6hzGZS-154" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;" value="&lt;u&gt;invoice_id&lt;/u&gt;" vertex="1">
           <mxGeometry height="40" width="88" x="336" y="1016" as="geometry" />
         </mxCell>
         <mxCell id="uV9T92eVtAhAff6hzGZS-157" edge="1" parent="1" source="uV9T92eVtAhAff6hzGZS-156" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;endArrow=none;endFill=0;" target="uV9T92eVtAhAff6hzGZS-145">
@@ -323,6 +323,9 @@
         </mxCell>
         <mxCell id="uV9T92eVtAhAff6hzGZS-179" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Manages" vertex="1">
           <mxGeometry height="60" width="120" x="-244" y="422" as="geometry" />
+        </mxCell>
+        <mxCell id="zcHSvd848veLDTJB21Si-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="MAINTENENCE , SUPSCRIPTION , PAYMENT METHODS LIIKE CASH&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="236" x="432" y="60" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
