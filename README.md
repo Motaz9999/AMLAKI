@@ -2,7 +2,7 @@
 
 
 <p align="center">
-<img src="./diagrams/Database-EER.drawio.svg" width="80%">
+<img src="./diagrams/Database-EER.drawio.svg" width="90%">
 </p>
 
 
