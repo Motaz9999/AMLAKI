@@ -1,0 +1,9 @@
+{
+  "name": "AMLAKI Design System Builder",
+  "id": "amlaki-ds-builder",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}
