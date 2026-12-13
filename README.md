@@ -9,5 +9,5 @@
 ## Database Schema Diagram
 
 <p align="center">
-<img src="./diagrams/Database-Schema.drawio.svg" width="50%">
+<img src="./diagrams/Database-Schema.drawio.svg" width="75%">
 </p>
