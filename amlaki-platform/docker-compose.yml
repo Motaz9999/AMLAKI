@@ -1,0 +1,71 @@
+services:
+  # Tier 3: Data Tier (PostgreSQL 16)
+  db:
+    image: postgres:16-alpine
+    container_name: amlaki-db
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-amlaki_db}
+      POSTGRES_USER: ${POSTGRES_USER:-amlaki_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-amlaki_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-amlaki_user} -d ${POSTGRES_DB:-amlaki_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Tier 2: Application Tier (.NET C# ASP.NET Core Web API)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: amlaki-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:5000
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-amlaki_db};Username=${POSTGRES_USER:-amlaki_user};Password=${POSTGRES_PASSWORD:-amlaki_dev_password}
+      Jwt__Issuer: ${Jwt__Issuer:-Amlaki.Api}
+      Jwt__Audience: ${Jwt__Audience:-Amlaki.Frontend}
+      Jwt__SecretKey: ${Jwt__SecretKey:-dev_only_replace_before_production_32chars_min}
+      Jwt__ExpirationMinutes: ${Jwt__ExpirationMinutes:-120}
+      Storage__UploadsRoot: ${Storage__UploadsRoot:-/app/uploads}
+    ports:
+      - "${BACKEND_PORT:-5000}:5000"
+    volumes:
+      - backend_uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Tier 1: Presentation Tier (React + Vite)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: amlaki-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:5000/api}
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    volumes:
+      - ./frontend/src:/app/src
+    depends_on:
+      - backend
+
+volumes:
+  pg_data:
+  backend_uploads:
+
