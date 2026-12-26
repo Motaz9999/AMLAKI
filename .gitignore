@@ -1,2 +1,3 @@
 *.txt
 amlaki-platform/database/pgadmin/pgpass
+.env
