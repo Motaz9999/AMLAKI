@@ -21,6 +21,31 @@ services:
       timeout: 5s
       retries: 10
 
+  # Database Admin
+  pgadmin:
+    image: dpage/pgadmin4:9
+    container_name: amlaki-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@amlaki.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+      PGADMIN_REPLACE_SERVERS_ON_STARTUP: "True"
+      PGADMIN_SERVER_JSON_FILE: /tmp/servers.json
+      POSTGRES_DB: ${POSTGRES_DB:-amlaki_db}
+      POSTGRES_USER: ${POSTGRES_USER:-amlaki_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-amlaki_dev_password}
+    ports:
+      - "127.0.0.1:5050:80"
+    volumes:
+      - ./database/pgadmin/init.sh:/init-pgadmin.sh:ro
+    entrypoint:
+      - /bin/sh
+      - /init-pgadmin.sh
+
+    depends_on:
+      db:
+        condition: service_healthy
+
   # Tier 2: Application Tier (.NET C# ASP.NET Core Web API)
   backend:
     build:
@@ -65,7 +90,8 @@ services:
     depends_on:
       - backend
 
+
 volumes:
   pg_data:
   backend_uploads:
-
+  pgadmin_data:
