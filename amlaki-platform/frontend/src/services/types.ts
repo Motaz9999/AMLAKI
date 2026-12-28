@@ -11,10 +11,12 @@ export interface Details {
   name: string;
   email: string;
   phone: string;
-  avatar: string;
   updates: boolean;
 }
-export interface Profile extends Session, Details {}
+export interface Profile extends Session, Details {
+  ownerId?: string;
+  suspended?: boolean;
+}
 export interface Account extends Profile {
   digest: string;
 }

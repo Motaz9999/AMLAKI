@@ -1,13 +1,7 @@
 import "./styles/index.css";
 import { StrictMode, Suspense, lazy, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-  useLocation,
-} from "react-router";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "framer-motion";
 import {
@@ -19,6 +13,7 @@ import { Skeleton } from "@/components/ui/shared";
 import { ErrorBoundary, ErrorPage } from "@/pages/Errors";
 import { useTheme } from "@/stores/session";
 
+const Workspace = lazy(() => import("@/pages/workspace/Workspace"));
 const Home = lazy(() => import("@/pages/Home"));
 const Auth = lazy(() => import("@/pages/Auth"));
 const Profile = lazy(() => import("@/pages/Profile"));
@@ -55,7 +50,8 @@ function App() {
           <Route path="*" element={<ErrorPage />} />
         </Route>
         <Route path="app" element={<Protected />}>
-          <Route index element={<Navigate to="profile" replace />} />
+          <Route index element={<Workspace />} />
+          <Route path=":role/:section?/:id?/:action?" element={<Workspace />} />
           <Route path="profile" element={<Profile />} />
           <Route path="notifications" element={<Notifications />} />
         </Route>

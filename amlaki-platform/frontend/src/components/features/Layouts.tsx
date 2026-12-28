@@ -1,11 +1,13 @@
-import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router";
+import { Link, Navigate, Outlet, useLocation } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, LogOut, UserRound } from "lucide-react";
+import { Bell, LogOut } from "lucide-react";
 import { useAuth } from "@/stores/session";
 import { profileQuery } from "@/services/queries";
 import { Brand, ThemeToggle, PageTransition } from "@/components/ui/shared";
 import { Button } from "@/components/ui/button";
 
+import { WorkspaceNav } from "./WorkspaceNav";
+import { Issue, Skeleton } from "@/components/ui/shared";
 import { NotificationBell } from "./Notifications";
 
 export function PublicLayout() {
@@ -55,7 +57,8 @@ function Shell({ id }: { id: string }) {
   return (
     <>
       <header className="border-b">
-        <div className="wrap max-sm:px-3 h-17 flex items-center gap-1 sm:gap-3">
+        <div className="mx-auto max-w-[1480px] px-1 sm:px-8 h-17 flex items-center gap-0 sm:gap-3 [&>a:first-of-type]:text-base">
+          <WorkspaceNav role={auth.session!.role} mobile />
           <Brand />
           <div className="ml-auto">
             <ThemeToggle />
@@ -64,22 +67,14 @@ function Shell({ id }: { id: string }) {
           <Link
             to="/app/profile"
             aria-label="My profile"
-            className="size-8 text-sm grid place-items-center rounded-full bg-muted overflow-hidden text-primary font-bold"
+            className="size-11 shrink-0 text-sm grid place-items-center rounded-full bg-muted overflow-hidden text-primary font-bold"
           >
-            {profile.data?.avatar ? (
-              <img
-                src={profile.data.avatar}
-                alt=""
-                className="size-full object-cover"
-              />
-            ) : (
-              profile.data?.name[0].toUpperCase() || <UserRound />
-            )}
+            {profile.data?.email[0]?.toUpperCase()}
           </Link>
           <Button
             variant="ghost"
             aria-label="Sign out"
-            className="max-sm:has-[>svg]:px-2"
+            className="max-sm:size-11 max-sm:has-[>svg]:px-2"
             onClick={() => {
               auth.signOut();
               cache.clear();
@@ -90,30 +85,29 @@ function Shell({ id }: { id: string }) {
           </Button>
         </div>
       </header>
-      <div className="wrap grid md:grid-cols-[190px_1fr] lg:grid-cols-[230px_1fr] gap-7 lg:gap-14 py-7 sm:py-12">
-        <nav className="flex md:flex-col gap-1 sm:gap-1 text-sm font-medium">
-          <p className="px-3 text-muted-foreground text-sm mb-2 hidden md:block">
-            My account
-          </p>
-          <NavLink
-            to="/app/profile"
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-md aria-[current]:bg-muted aria-[current]:text-primary"
-          >
-            <UserRound size={19} />
-            Profile
-          </NavLink>
-          <NavLink
-            to="/app/notifications"
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-md aria-[current]:bg-muted aria-[current]:text-primary"
-          >
-            <Bell size={19} />
-            Notifications
-          </NavLink>
-        </nav>
-        <main className="min-w-0 max-w-3xl">
-          <PageTransition key={location.pathname}>
-            <Outlet />
-          </PageTransition>
+      <div className="mx-auto max-w-[1480px] grid lg:grid-cols-[204px_minmax(0,1fr)] px-5 sm:px-8 gap-8 xl:gap-14 py-6 sm:py-10">
+        <WorkspaceNav role={auth.session!.role} />
+        <main className="min-w-0">
+          {profile.isPending ? (
+            <Skeleton />
+          ) : profile.error ? (
+            <Issue error={profile.error} retry={profile.refetch} />
+          ) : profile.data?.role !== auth.session!.role ? (
+            <p>Your role changed. Sign out to continue.</p>
+          ) : (
+            <PageTransition
+              key={location.pathname}
+              className={
+                ["/app/profile", "/app/notifications"].includes(
+                  location.pathname,
+                )
+                  ? "max-w-3xl"
+                  : ""
+              }
+            >
+              <Outlet />
+            </PageTransition>
+          )}
         </main>
       </div>
     </>

@@ -1,15 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import { useRef, useState } from "react";
+
 import { Link } from "react-router";
-import { Camera } from "lucide-react";
+
 import { Switch } from "@/components/ui/switch";
 import { useAuth, useTheme } from "@/stores/session";
 import { profileQuery } from "@/services/queries";
 import { changePassword, updateProfile } from "@/services/api";
 import type { Profile as Person, Details } from "@/services/types";
 import { Field, Issue, Skeleton, Submit, Empty } from "@/components/ui/shared";
-import { Button } from "@/components/ui/button";
+
 import { emailRules, nameRules, passwordRules } from "@/lib/validation";
 
 function Personal({ person }: { person: Person }) {
@@ -17,7 +17,6 @@ function Personal({ person }: { person: Person }) {
     register,
     handleSubmit,
     formState: { errors },
-    watch,
   } = useForm<Pick<Details, "name" | "email" | "phone">>({
     defaultValues: {
       name: person.name,
@@ -25,10 +24,6 @@ function Personal({ person }: { person: Person }) {
       phone: person.phone,
     },
   });
-  const [avatar, setAvatar] = useState(person.avatar);
-  const [invalid, setInvalid] = useState("");
-  const [reading, setReading] = useState(false);
-  const file = useRef<HTMLInputElement>(null);
   const cache = useQueryClient();
   const save = useMutation({
     mutationFn: (v: Partial<Details>) => updateProfile(person.id, v),
@@ -37,50 +32,12 @@ function Personal({ person }: { person: Person }) {
       cache.invalidateQueries({ queryKey: ["demo"] });
     },
   });
-  async function preview(image?: File) {
-    if (!image) return;
-    setInvalid("");
-    save.reset();
-    if (
-      !["image/png", "image/jpeg", "image/webp"].includes(image.type) ||
-      image.size > 2 * 1024 * 1024
-    ) {
-      setInvalid("Choose a JPG, PNG or WebP file up to 2 MB.");
-      return;
-    }
-    setReading(true);
-    try {
-      const bitmap = await createImageBitmap(image);
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 240;
-      const side = Math.min(bitmap.width, bitmap.height);
-      canvas
-        .getContext("2d")!
-        .drawImage(
-          bitmap,
-          (bitmap.width - side) / 2,
-          (bitmap.height - side) / 2,
-          side,
-          side,
-          0,
-          0,
-          240,
-          240,
-        );
-      bitmap.close();
-      setAvatar(canvas.toDataURL("image/jpeg", 0.9));
-    } catch {
-      setInvalid("Could not read this picture. Try a different image.");
-    } finally {
-      setReading(false);
-    }
-  }
   return (
     <form
       noValidate
       className="border-t pt-6 space-y-4"
       onChange={() => save.reset()}
-      onSubmit={handleSubmit((v) => save.mutate({ ...v, avatar }))}
+      onSubmit={handleSubmit((v) => save.mutate(v))}
     >
       <div className="flex justify-between gap-2 items-center">
         <h2 className="text-lg">Personal details</h2>
@@ -88,58 +45,12 @@ function Personal({ person }: { person: Person }) {
           {person.role}
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="size-14 bg-muted text-primary rounded-full grid place-items-center overflow-hidden text-2xl font-bold">
-          {avatar ? (
-            <img
-              src={avatar}
-              className="size-full object-cover"
-              alt="Avatar preview"
-            />
-          ) : (
-            watch("name").trim().slice(0, 1).toUpperCase() || "?"
-          )}
-        </div>
-        <input
-          hidden
-          ref={file}
-          type="file"
-          aria-label="Profile picture"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => {
-            preview(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-        <Button
-          variant="outline"
-          type="button"
-          disabled={reading}
-          onClick={() => file.current?.click()}
-        >
-          <Camera />
-          Upload photo
-        </Button>
-        {avatar && (
-          <button
-            type="button"
-            onClick={() => {
-              setAvatar("");
-              setInvalid("");
-              save.reset();
-            }}
-          >
-            Remove
-          </button>
-        )}
+      <div
+        className="size-14 bg-muted text-primary rounded-full grid place-items-center text-2xl font-bold"
+        aria-label="Profile initial"
+      >
+        {person.email[0].toUpperCase()}
       </div>
-      {invalid ? (
-        <p role="alert" className="text-destructive text-sm">
-          {invalid}
-        </p>
-      ) : (
-        <p className="sub">JPG, PNG or WebP · 2 MB maximum</p>
-      )}
       <Field
         label="Full name"
         autoComplete="name"
@@ -176,7 +87,7 @@ function Personal({ person }: { person: Person }) {
         </p>
       )}
       <div className="sm:w-fit">
-        <Submit busy={save.isPending || reading}>Save changes</Submit>
+        <Submit busy={save.isPending}>Save changes</Submit>
       </div>
     </form>
   );

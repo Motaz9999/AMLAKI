@@ -9,7 +9,6 @@ export const owner: Profile = {
   name: "Rana Haddad",
   email: demo.email,
   phone: "+962 79 555 0123",
-  avatar: "",
   updates: true,
 };
 export const notices: Notice[] = [

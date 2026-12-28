@@ -23,24 +23,23 @@ test("owner session, profile, notification actions, error previews and logout", 
   await expect(field(page, "Password")).toHaveAttribute("type", "text");
   await field(page, "Remember me").check();
   await button(page, "Log in").click();
+  await expect(page.getByText("Portfolio overview")).toBeVisible();
+  await link(page, "My profile").click();
   await expect(page.getByText("Personal details")).toBeVisible();
   expect(
     await page.evaluate(() => localStorage.getItem("amlaki-session")),
   ).toBeTruthy();
   await field(page, "Full name").fill("Rana Ali");
-  await page.locator("input[type=file]").setInputFiles({
-    name: "photo.png",
-    mimeType: "image/png",
-    buffer: await page.screenshot(),
-  });
-  await expect(page.getByAltText("Avatar preview")).toBeVisible();
+  await expect(page.locator("input[type=file]")).toHaveCount(0);
+  await field(page, "Email address").fill("zara@example.com");
   await button(page, "Save changes").click();
   await expect(page.getByText("Profile saved.")).toBeVisible();
   await page.getByRole("switch", { name: "Dark mode" }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveClass("dark");
   await expect(field(page, "Full name")).toHaveValue("Rana Ali");
-  await expect(page.getByAltText("Avatar preview")).toBeVisible();
+  await expect(link(page, "My profile")).toHaveText("Z");
+  await expect(page.getByLabel("Profile initial")).toHaveText("Z");
   await button(page, "Notifications, 2 unread").click();
   await button(page, "Mark as read: Rent payment received").click();
   await expect(button(page, "Notifications, 1 unread")).toBeVisible();
@@ -51,7 +50,7 @@ test("owner session, profile, notification actions, error previews and logout", 
   await button(page, "All").click();
   await button(page, "Clear read").click();
   await expect(page.getByText("No notifications yet.")).toBeVisible();
-  await link(page, "Profile").click();
+  await link(page, "My profile").click();
   await page.getByText("Local demo tools").click();
   await link(page, "Preview 404").click();
   await expect(page.getByText("Page not found")).toBeVisible();
@@ -81,6 +80,8 @@ test("phone signup, password change, reset link and login with new password", as
   await expect(page.getByText("Passwords do not match.")).toBeVisible();
   await field(page, "Confirm password").fill("testpassword");
   await button(page, "Sign up").click();
+  await expect(page.getByText("Portfolio overview")).toBeVisible();
+  await link(page, "My profile").click();
   await expect(page.getByText("Personal details")).toBeVisible();
   await fits(page);
   await field(page, "Current password").fill("testpassword");
@@ -106,6 +107,8 @@ test("phone signup, password change, reset link and login with new password", as
   await field(page, "Email address").fill("sam@example.org");
   await field(page, "Password").fill("finalpassword");
   await button(page, "Log in").click();
+  await expect(page.getByText("Portfolio overview")).toBeVisible();
+  await link(page, "My profile").click();
   await expect(page.getByText("Personal details")).toBeVisible();
   expect(
     await page.evaluate(() => sessionStorage.getItem("amlaki-session")),
@@ -164,7 +167,7 @@ test("guarded navigation, failed login and narrow notification menu", async ({
   expect(bounds!.width + bounds!.x).toBeLessThanOrEqual(320);
   await fits(page);
   await page.keyboard.press("Escape");
-  await link(page, "Profile").click();
+  await link(page, "My profile").click();
   await expect(page.getByText("Personal details")).toBeVisible();
   await fits(page);
 });

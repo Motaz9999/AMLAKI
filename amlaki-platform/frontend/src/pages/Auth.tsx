@@ -60,9 +60,10 @@ export default function Auth({
   const navigate = useNavigate(),
     location = useLocation();
   const auth = useAuth();
+  const [role, setRole] = useState<"owner" | "tenant" | "admin">("owner");
   const sample = useQuery({
-    queryKey: ["demo"],
-    queryFn: getDemo,
+    queryKey: ["demo", role],
+    queryFn: () => getDemo(role),
     enabled: mode === "login",
     staleTime: 0,
   });
@@ -81,9 +82,9 @@ export default function Auth({
           stage === "signup" ? await signup(values) : await login(values);
         auth.signIn(session, !!values.remember);
         navigate(
-          location.state?.from === "/app/notifications"
-            ? "/app/notifications"
-            : "/app/profile",
+          location.state?.from?.startsWith("/app/")
+            ? location.state.from
+            : "/app/" + session.role,
           { replace: true },
         );
       }
@@ -232,6 +233,28 @@ export default function Auth({
         >
           Request another link
         </button>
+      )}
+      {stage === "login" && (
+        <div className="mt-6 pt-5 border-t">
+          <p className="text-sm font-semibold mb-3">Explore a demo workspace</p>
+          <div className="grid grid-cols-3 gap-1 bg-muted rounded-lg p-1">
+            {(["owner", "tenant", "admin"] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={role === r}
+                onClick={() => {
+                  setRole(r);
+                  setValue("email", "");
+                  setValue("password", "");
+                }}
+                className="capitalize text-sm min-h-11 rounded-md aria-pressed:bg-background aria-pressed:shadow-sm"
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
       {stage === "login" &&
         (sample.isPending ? (

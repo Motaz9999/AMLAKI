@@ -1,3 +1,4 @@
+import { demoUsers } from "@/mocks/workspace";
 import { demo, owner, notices, welcome, portfolio } from "@/mocks/fixtures";
 import type {
   Credentials,
@@ -17,8 +18,13 @@ async function digestFor(password: string) {
 const key = "amlaki-accounts-v1";
 const normalize = (s: string) => s.trim().toLowerCase();
 function accounts(): Account[] {
-  const saved = localStorage.getItem(key);
-  return saved ? JSON.parse(saved) : [{ ...owner, digest: "" }];
+  const saved: Account[] = JSON.parse(localStorage.getItem(key) || "[]");
+  return [
+    ...saved,
+    ...demoUsers.filter(
+      (d) => !saved.some((a) => a.id === d.id || a.email === d.email),
+    ),
+  ];
 }
 function store<T>(key: string, data: T) {
   try {
@@ -46,7 +52,7 @@ function save(account: Account) {
 async function verify(a: Account, password: string) {
   return a.digest
     ? (await import("bcryptjs")).compare(password, a.digest)
-    : a.id === owner.id && password === demo.password;
+    : demoUsers.some((u) => u.id === a.id) && password === demo.password;
 }
 function profile({ digest, ...rest }: Account): Profile {
   return rest;
@@ -55,9 +61,13 @@ export async function getPortfolio(): Promise<Portfolio> {
   await wait();
   return portfolio;
 }
-export async function getDemo(): Promise<Credentials | null> {
+export async function getDemo(
+  role: Session["role"] = "owner",
+): Promise<Credentials | null> {
   await wait();
-  const account = accounts().find((a) => a.id === owner.id);
+  const account = accounts().find(
+    (a) => a.id === demoUsers.find((d) => d.role === role)?.id,
+  );
   return account && !account.digest ? { ...demo, email: account.email } : null;
 }
 export async function login({
@@ -68,6 +78,7 @@ export async function login({
   const a = byEmail(email);
   if (!a || !(await verify(a, password)))
     throw new Error("Email or password is incorrect. Try again.");
+  if (a.suspended) throw new Error("This account is suspended.");
   return { id: a.id, role: a.role };
 }
 export async function signup({
@@ -83,7 +94,6 @@ export async function signup({
     id,
     name: name.trim(),
     role: "owner",
-    avatar: "",
     phone: "",
     updates: true,
   });
@@ -110,7 +120,9 @@ export async function finishReset(password: string): Promise<void> {
 }
 export async function getProfile(id: string): Promise<Profile> {
   await wait();
-  return profile(find(id));
+  const a = find(id);
+  if (a.suspended) throw new Error("This account is suspended.");
+  return profile(a);
 }
 export async function updateProfile(
   id: string,
@@ -152,3 +164,14 @@ export async function updateNotices(
   store("amlaki-feed-" + id, next);
   return next;
 }
+
+// Internal adapters for the local workspace service. Never return digests to views.
+export const mockAccounts = {
+  list: () => accounts().map(profile),
+  async prepare(password: string) {
+    return digestFor(password);
+  },
+  save(user: Profile, digest?: string) {
+    save({ ...user, digest: digest ?? find(user.id).digest });
+  },
+};
